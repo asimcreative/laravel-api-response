@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to `asimcreative/laravel-api-response` are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## 1.0.0 - 2026-12-16
+
+### Added
+
+- `ApiResponse` builder with a single JSON envelope: `success`, `message`, `data`, `errors`, `meta`.
+- `ApiResponds` controller trait with `success()`, `created()`, `noContent()`, `error()`,
+  `validationError()`, `notFound()`, `unauthorized()`, `forbidden()` and `paginated()`.
+- Support for API Resources, Resource Collections and length-aware, simple and cursor paginators,
+  with pagination details in `meta.pagination`.
+- `ApiExceptionRenderer` for Laravel's `withExceptions()` hook, covering validation (422),
+  authentication (401), authorization (403), not found (404), throttling (429), other HTTP
+  exceptions and server errors (500, details hidden when `app.debug` is off).
+- Publishable `api-response.php` config: key names, null-key omission, default messages,
+  pagination key, JSON options, exception paths.
+- Optional `response()->api()` macro.
+- Support for Laravel 12 and 13 on PHP 8.2+.
