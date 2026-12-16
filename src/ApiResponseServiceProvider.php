@@ -34,7 +34,7 @@ final class ApiResponseServiceProvider extends ServiceProvider
         }
 
         if ($this->app->make('config')->get('api-response.macro', true) && ! ResponseFactory::hasMacro('api')) {
-            ResponseFactory::macro('api', static fn (): ApiResponse => Container::getInstance()->make(ApiResponse::class));
+            ResponseFactory::macro('api', fn (): ApiResponse => Container::getInstance()->make(ApiResponse::class));
         }
     }
 }
