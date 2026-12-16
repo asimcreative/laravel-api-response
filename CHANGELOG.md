@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## 1.0.2 - 2026-12-16
+
+### Fixed
+
+- `response()->api()` threw "Cannot bind an instance to a static closure" on early Laravel 12 releases (tested on 12.0.1), because the macro was registered as a static closure and those releases always bind macros to the factory. The macro is now a normal closure. The existing `test_response_macro_returns_the_builder` test failed on Laravel 12.0.1 before this fix and passes after it.
+
 ## 1.0.1 - 2026-12-16
 
 ### Fixed
