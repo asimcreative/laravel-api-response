@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## 1.0.1 - 2026-12-16
+
+### Fixed
+
+- `composer.json` now requires `illuminate/auth`, `illuminate/database` and `illuminate/validation`,
+  which the exception renderer imports. A test checks that every Illuminate component used in
+  `src/` is declared.
+
+### Changed
+
+- README: install from GitHub through a Composer VCS repository (the package is not on Packagist
+  yet) and drop the Packagist badges.
+
 ## 1.0.0 - 2026-12-16
 
 ### Added
