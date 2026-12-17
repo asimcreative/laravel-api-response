@@ -1,8 +1,12 @@
-# Laravel API Response
+# Laravel API Response: one consistent JSON response format for Laravel APIs
+
+Laravel API Response is a free, open-source package for Laravel 12 and 13 that gives every API response, including errors, validation failures, paginated lists and uncaught exceptions, the same JSON envelope (`success`, `message`, `data`, `errors`, `meta`). It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
 [![CI](https://github.com/asimcreative/laravel-api-response/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-api-response/actions/workflows/ci.yml) [![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-api-response.svg)](https://packagist.org/packages/asimcreative/laravel-api-response) [![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-api-response.svg)](https://packagist.org/packages/asimcreative/laravel-api-response) [![Laravel](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20.svg?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 
-**One consistent JSON envelope for every API response.**
+```bash
+composer require asimcreative/laravel-api-response
+```
 
 Mobile and frontend teams should not have to guess whether an endpoint returns `{ "data": ... }`, `{ "user": ... }`, a bare array, or Laravel's default validation shape. This package makes every response, including errors, validation failures, paginated lists and uncaught exceptions, look the same:
 
@@ -15,6 +19,8 @@ Mobile and frontend teams should not have to guess whether an endpoint returns `
     "meta": null
 }
 ```
+
+## Features
 
 - Controller trait with `success()`, `created()`, `noContent()`, `error()`, `validationError()`, `notFound()`, `unauthorized()`, `forbidden()` and `paginated()`.
 - Works with API Resources, Resource Collections, length-aware, simple and cursor paginators.
@@ -381,6 +387,32 @@ Extra methods on the `ApiResponse` class:
 | `shouldRender(Request $request): bool` | Whether the request gets the JSON envelope. |
 
 Every response goes through the same envelope, so empty `errors` and `meta` arrays are sent as `null`.
+
+## FAQ
+
+### Is Laravel API Response free?
+
+Yes. It is open source under the MIT License and installs from Packagist with `composer require asimcreative/laravel-api-response`. The service provider is registered automatically through package discovery.
+
+### Which Laravel and PHP versions are supported?
+
+Laravel 12 and 13 on PHP 8.2 or newer. CI runs the tests on PHP 8.2, 8.3 and 8.4 with Laravel 12, on PHP 8.3 and 8.4 with Laravel 13, and once with the lowest allowed dependency versions.
+
+### How is this different from Laravel API Resources?
+
+API Resources shape a model into JSON; they do not decide the outer response format, errors or exception output. This package works on top of them: a resource is placed in `data`, `additional()` values go to `meta`, and errors and exceptions use the same envelope.
+
+### Can I keep my existing key names?
+
+Yes. Every top-level key can be renamed (for example `status` and `result`) or dropped in `config/api-response.php`, and `omit_null` leaves out keys whose value is null.
+
+### Does it leak exception details in production?
+
+No. When `app.debug` is off, a 500 response never includes the exception message and a missing model never reveals the model class or id. Debug details are only added while `app.debug` is on.
+
+### Does it change my web pages' error responses?
+
+No. The exception renderer only handles requests that expect JSON or whose path matches `api-response.exceptions.paths` (default `api/*`); everything else is left to Laravel.
 
 ## Testing
 
