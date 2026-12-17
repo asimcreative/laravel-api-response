@@ -1,5 +1,8 @@
 # Laravel API Response
 
+[![CI](https://github.com/asimcreative/laravel-api-response/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-api-response/actions/workflows/ci.yml)
+[![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-api-response.svg)](https://packagist.org/packages/asimcreative/laravel-api-response)
+[![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-api-response.svg)](https://packagist.org/packages/asimcreative/laravel-api-response)
 [![Laravel](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20.svg?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 
@@ -38,11 +41,8 @@ validation failures, paginated lists and uncaught exceptions, look the same:
 ## Installation
 
 ```bash
-composer config repositories.laravel-api-response vcs https://github.com/asimcreative/laravel-api-response
-composer require asimcreative/laravel-api-response:^1.0
+composer require asimcreative/laravel-api-response
 ```
-
-Not on Packagist yet, so Composer installs it straight from GitHub.
 
 The service provider is registered automatically through package discovery.
 
