@@ -1,17 +1,14 @@
-# Laravel API Response
+# Laravel API Response: one consistent JSON response format for Laravel APIs
 
-[![CI](https://github.com/asimcreative/laravel-api-response/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-api-response/actions/workflows/ci.yml)
-[![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-api-response.svg)](https://packagist.org/packages/asimcreative/laravel-api-response)
-[![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-api-response.svg)](https://packagist.org/packages/asimcreative/laravel-api-response)
-[![Laravel](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20.svg?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
+Laravel API Response is a free, open-source package for Laravel 12 and 13 that gives every API response, including errors, validation failures, paginated lists and uncaught exceptions, the same JSON envelope (`success`, `message`, `data`, `errors`, `meta`). It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
-**One consistent JSON envelope for every API response.**
+[![CI](https://github.com/asimcreative/laravel-api-response/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-api-response/actions/workflows/ci.yml) [![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-api-response.svg)](https://packagist.org/packages/asimcreative/laravel-api-response) [![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-api-response.svg)](https://packagist.org/packages/asimcreative/laravel-api-response) [![Laravel](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20.svg?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 
-Mobile and frontend teams should not have to guess whether an endpoint returns
-`{ "data": ... }`, `{ "user": ... }`, a bare array, or Laravel's default
-validation shape. This package makes every response, including errors,
-validation failures, paginated lists and uncaught exceptions, look the same:
+```bash
+composer require asimcreative/laravel-api-response
+```
+
+Mobile and frontend teams should not have to guess whether an endpoint returns `{ "data": ... }`, `{ "user": ... }`, a bare array, or Laravel's default validation shape. This package makes every response, including errors, validation failures, paginated lists and uncaught exceptions, look the same:
 
 ```json
 {
@@ -23,12 +20,12 @@ validation failures, paginated lists and uncaught exceptions, look the same:
 }
 ```
 
-- Controller trait with `success()`, `created()`, `noContent()`, `error()`,
-  `validationError()`, `notFound()`, `unauthorized()`, `forbidden()` and `paginated()`.
+## Features
+
+- Controller trait with `success()`, `created()`, `noContent()`, `error()`, `validationError()`, `notFound()`, `unauthorized()`, `forbidden()` and `paginated()`.
 - Works with API Resources, Resource Collections, length-aware, simple and cursor paginators.
 - Pagination details go to `meta.pagination`; the list of items stays in `data`.
-- Optional exception renderer for `bootstrap/app.php`, so validation errors,
-  401, 403, 404, 429 and 500 responses use the same envelope.
+- Optional exception renderer for `bootstrap/app.php`, so validation errors, 401, 403, 404, 429 and 500 responses use the same envelope.
 - Server error details are hidden when `app.debug` is off.
 - Configurable key names, default messages, and an option to omit null keys.
 - Optional `response()->api()` macro.
@@ -58,8 +55,7 @@ This creates `config/api-response.php`.
 
 ### In controllers
 
-Add the `ApiResponds` trait to a controller, or to a base API controller that
-your other controllers extend:
+Add the `ApiResponds` trait to a controller, or to a base API controller that your other controllers extend:
 
 ```php
 use App\Http\Resources\OrderResource;
@@ -113,8 +109,7 @@ return response()->api()->success($user, 'Profile updated.');
 return response()->api()->error('Coupon has expired.', 410);
 ```
 
-`response()->api()` returns the `ApiResponse` builder, so every method listed
-below is available on it.
+`response()->api()` returns the `ApiResponse` builder, so every method listed below is available on it.
 
 ## Examples
 
@@ -179,8 +174,7 @@ if ($validator->fails()) {
 
 ### Pagination
 
-`paginated()` accepts a `LengthAwarePaginator`, a simple `Paginator`, a
-`CursorPaginator`, or a resource collection built from any of them:
+`paginated()` accepts a `LengthAwarePaginator`, a simple `Paginator`, a `CursorPaginator`, or a resource collection built from any of them:
 
 ```php
 return $this->paginated(UserResource::collection(User::paginate(2)));
@@ -216,8 +210,7 @@ return $this->paginated(UserResource::collection(User::paginate(2)));
 }
 ```
 
-A simple `Paginator` has no `total`, `last_page`, `first` or `last` link.
-A `CursorPaginator` returns:
+A simple `Paginator` has no `total`, `last_page`, `first` or `last` link. A `CursorPaginator` returns:
 
 ```json
 "pagination": {
@@ -233,15 +226,11 @@ A `CursorPaginator` returns:
 }
 ```
 
-`success()` unwraps paginators the same way, so `paginated()` mainly makes the
-intent explicit (and rejects a resource collection that was not built from a
-paginator).
+`success()` unwraps paginators the same way, so `paginated()` mainly makes the intent explicit (and rejects a resource collection that was not built from a paginator).
 
 ### API Resources
 
-A `JsonResource` or `ResourceCollection` is resolved into `data`, without the
-usual `{ "data": ... }` wrapper. Anything added with `additional()` or a
-resource's `with()` method is placed in `meta`:
+A `JsonResource` or `ResourceCollection` is resolved into `data`, without the usual `{ "data": ... }` wrapper. Anything added with `additional()` or a resource's `with()` method is placed in `meta`:
 
 ```php
 return $this->success((new UserResource($user))->additional(['token' => $token]));
@@ -259,8 +248,7 @@ return $this->success((new UserResource($user))->additional(['token' => $token])
 
 ## Exception rendering
 
-Register the renderer in `bootstrap/app.php` so exceptions thrown anywhere in
-your API also use the envelope:
+Register the renderer in `bootstrap/app.php` so exceptions thrown anywhere in your API also use the envelope:
 
 ```php
 use AsimCreative\ApiResponse\ApiExceptionRenderer;
@@ -283,9 +271,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->create();
 ```
 
-It renders only requests that expect JSON (`$request->expectsJson()`) or whose
-path matches `api-response.exceptions.paths` (default `api/*`). Everything else,
-such as your web pages, is left to Laravel.
+It renders only requests that expect JSON (`$request->expectsJson()`) or whose path matches `api-response.exceptions.paths` (default `api/*`). Everything else, such as your web pages, is left to Laravel.
 
 | Exception | Status | Message | `errors` |
 | --- | --- | --- | --- |
@@ -299,14 +285,10 @@ such as your web pages, is left to Laravel.
 
 Details:
 
-- Response headers from HTTP exceptions are kept, so `Retry-After` and
-  `X-RateLimit-*` still reach the client on 429.
-- When `app.debug` is **false**, a 500 response never includes the exception
-  message, and a missing model never reveals the model class or id.
-- When `app.debug` is **true**, a 500 response includes the real message and
-  `meta.debug` with `exception`, `file`, `line` and `trace`.
-- `HttpResponseException` and exceptions that define their own `render()`
-  method keep their own response.
+- Response headers from HTTP exceptions are kept, so `Retry-After` and `X-RateLimit-*` still reach the client on 429.
+- When `app.debug` is **false**, a 500 response never includes the exception message, and a missing model never reveals the model class or id.
+- When `app.debug` is **true**, a 500 response includes the real message and `meta.debug` with `exception`, `file`, `line` and `trace`.
+- `HttpResponseException` and exceptions that define their own `render()` method keep their own response.
 
 You can also call the renderer yourself, for example from a custom handler:
 
@@ -360,8 +342,7 @@ return [
 ];
 ```
 
-For example, to match an existing contract that uses `status` and `result`,
-and to drop null keys:
+For example, to match an existing contract that uses `status` and `result`, and to drop null keys:
 
 ```php
 'keys' => ['success' => 'status', 'data' => 'result'],
@@ -374,8 +355,7 @@ and to drop null keys:
 
 ## API reference
 
-All methods return `Illuminate\Http\JsonResponse`. The same methods exist on
-the `ApiResponds` trait (as `protected`) and on the `ApiResponse` class (as `public`).
+All methods return `Illuminate\Http\JsonResponse`. The same methods exist on the `ApiResponds` trait (as `protected`) and on the `ApiResponse` class (as `public`).
 
 | Method | Status | Notes |
 | --- | --- | --- |
@@ -406,8 +386,33 @@ Extra methods on the `ApiResponse` class:
 | `render(Throwable $e, Request $request): ?JsonResponse` | Render one exception, or return `null` to let Laravel handle it. |
 | `shouldRender(Request $request): bool` | Whether the request gets the JSON envelope. |
 
-Every response goes through the same envelope, so empty `errors` and `meta`
-arrays are sent as `null`.
+Every response goes through the same envelope, so empty `errors` and `meta` arrays are sent as `null`.
+
+## FAQ
+
+### Is Laravel API Response free?
+
+Yes. It is open source under the MIT License and installs from Packagist with `composer require asimcreative/laravel-api-response`. The service provider is registered automatically through package discovery.
+
+### Which Laravel and PHP versions are supported?
+
+Laravel 12 and 13 on PHP 8.2 or newer. CI runs the tests on PHP 8.2, 8.3 and 8.4 with Laravel 12, on PHP 8.3 and 8.4 with Laravel 13, and once with the lowest allowed dependency versions.
+
+### How is this different from Laravel API Resources?
+
+API Resources shape a model into JSON; they do not decide the outer response format, errors or exception output. This package works on top of them: a resource is placed in `data`, `additional()` values go to `meta`, and errors and exceptions use the same envelope.
+
+### Can I keep my existing key names?
+
+Yes. Every top-level key can be renamed (for example `status` and `result`) or dropped in `config/api-response.php`, and `omit_null` leaves out keys whose value is null.
+
+### Does it leak exception details in production?
+
+No. When `app.debug` is off, a 500 response never includes the exception message and a missing model never reveals the model class or id. Debug details are only added while `app.debug` is on.
+
+### Does it change my web pages' error responses?
+
+No. The exception renderer only handles requests that expect JSON or whose path matches `api-response.exceptions.paths` (default `api/*`); everything else is left to Laravel.
 
 ## Testing
 
@@ -416,10 +421,7 @@ composer install
 vendor/bin/phpunit
 ```
 
-The tests use [Orchestra Testbench](https://github.com/orchestral/testbench) to
-boot a real Laravel application and cover every response method, pagination
-meta, resources, the response macro and the exception renderer, including
-hidden error details with debug off.
+The tests use [Orchestra Testbench](https://github.com/orchestral/testbench) to boot a real Laravel application and cover every response method, pagination meta, resources, the response macro and the exception renderer, including hidden error details with debug off.
 
 ## Contributing
 
@@ -430,8 +432,7 @@ Contributions are welcome. Please:
 3. Keep the code style consistent (PSR-12, `declare(strict_types=1);`, typed signatures).
 4. Run `vendor/bin/phpunit` before opening a pull request.
 
-Please report security issues privately through the contact section of
-[asimsaleem.dev](https://www.asimsaleem.dev) instead of opening a public issue.
+Please report security issues privately through the contact section of [asimsaleem.dev](https://www.asimsaleem.dev) instead of opening a public issue.
 
 ## Changelog
 
