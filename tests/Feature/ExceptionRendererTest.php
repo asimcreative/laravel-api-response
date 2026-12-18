@@ -44,6 +44,8 @@ final class ExceptionRendererTest extends TestCase
         $router->get('api/http', fn () => throw new HttpException(503, 'Down for maintenance.'));
         $router->get('api/http-empty', fn () => throw new HttpException(409));
         $router->get('api/abort', fn () => abort(402, 'Subscription required.'));
+        $router->get('api/abort-500', fn () => abort(500, 'Payment gateway is not configured.'));
+        $router->get('api/abort-500-empty', fn () => abort(500));
         $router->get('api/boom', fn () => throw new RuntimeException('SQLSTATE secret connection details'));
         $router->get('api/http-response', fn () => throw new HttpResponseException(response('custom', 299)));
 
@@ -145,6 +147,21 @@ final class ExceptionRendererTest extends TestCase
         $this->getJson('api/abort')
             ->assertStatus(402)
             ->assertJsonPath('message', 'Subscription required.');
+    }
+
+    public function test_abort_500_keeps_its_message_even_when_debug_is_off(): void
+    {
+        config()->set('app.debug', false);
+
+        // A message passed to abort() is written for the client, as in Laravel's own JSON rendering.
+        $this->getJson('api/abort-500')
+            ->assertStatus(500)
+            ->assertJsonPath('message', 'Payment gateway is not configured.')
+            ->assertJsonPath('meta', null);
+
+        $this->getJson('api/abort-500-empty')
+            ->assertStatus(500)
+            ->assertJsonPath('message', 'Server Error.');
     }
 
     public function test_http_exception_without_message_uses_status_text(): void

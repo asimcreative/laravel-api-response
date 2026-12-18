@@ -286,7 +286,7 @@ It renders only requests that expect JSON (`$request->expectsJson()`) or whose p
 Details:
 
 - Response headers from HTTP exceptions are kept, so `Retry-After` and `X-RateLimit-*` still reach the client on 429.
-- When `app.debug` is **false**, a 500 response never includes the exception message, and a missing model never reveals the model class or id.
+- When `app.debug` is **false**, an unexpected exception (the "Anything else" row) never shows its message, and a missing model never reveals the model class or id. Messages of HTTP exceptions are sent as written at any status, including `abort(500, '...')`, the same as Laravel's own JSON errors, so only put text meant for the client there.
 - When `app.debug` is **true**, a 500 response includes the real message and `meta.debug` with `exception`, `file`, `line` and `trace`.
 - `HttpResponseException` and exceptions that define their own `render()` method keep their own response.
 
@@ -408,7 +408,7 @@ Yes. Every top-level key can be renamed (for example `status` and `result`) or d
 
 ### Does it leak exception details in production?
 
-No. When `app.debug` is off, a 500 response never includes the exception message and a missing model never reveals the model class or id. Debug details are only added while `app.debug` is on.
+No. When `app.debug` is off, an unexpected exception is rendered as `Server Error.` without its message, and a missing model never reveals the model class or id. Debug details are only added while `app.debug` is on. The one message that is always sent is the one you pass to `abort()` or an `HttpException` yourself, as in Laravel.
 
 ### Does it change my web pages' error responses?
 
