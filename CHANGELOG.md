@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- README: the production error notes said a 500 response never includes the exception message. That holds for unexpected exceptions, but `abort(500, '...')` and other HTTP exceptions keep their message at any status, as in Laravel. The README now says so, and a test covers `abort(500)` with and without a message.
+
 ## 1.0.2 - 2026-12-16
 
 ### Fixed
