@@ -278,7 +278,7 @@ It renders only requests that expect JSON (`$request->expectsJson()`) or whose p
 | `ValidationException` | 422 (or the exception's status) | Laravel's validation message | field errors |
 | `AuthenticationException` | 401 | the exception's message, or `messages.unauthorized` when it is Laravel's default | `null` |
 | `AuthorizationException`, `AccessDeniedHttpException` | 403 | the exception's message, or `messages.forbidden` when it is Laravel's default | `null` |
-| `ModelNotFoundException`, `NotFoundHttpException` | 404 | `Resource not found.` for missing models (real message when debug is on); the exception's message otherwise | `null` |
+| `ModelNotFoundException`, `NotFoundHttpException` | 404 | `Resource not found.` for missing models and unknown enum values in a route (real message when debug is on); the exception's message otherwise | `null` |
 | `ThrottleRequestsException` | 429 | `messages.too_many_requests` when it is Laravel's default (`Too Many Attempts.`) | `null` |
 | Any other `HttpException` (e.g. `abort(402, '...')`) | its status | its message, or the HTTP status text | `null` |
 | Anything else | 500 | `Server Error.` | `null` |

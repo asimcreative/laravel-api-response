@@ -12,6 +12,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\BackedEnumCaseNotFoundException;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -137,8 +138,10 @@ final class ApiExceptionRenderer
         $previous = $e instanceof Throwable ? $e->getPrevious() : null;
         $message = $e instanceof Throwable ? self::ownMessage($e, $status) : null;
 
-        if ($e instanceof NotFoundHttpException && $previous instanceof ModelNotFoundException && ! $debug) {
-            // Do not leak model class names and ids in production.
+        $isBindingFailure = $previous instanceof ModelNotFoundException || $previous instanceof BackedEnumCaseNotFoundException;
+
+        if ($e instanceof NotFoundHttpException && $isBindingFailure && ! $debug) {
+            // Do not leak model or enum class names and ids in production.
             $message = null;
         }
 
