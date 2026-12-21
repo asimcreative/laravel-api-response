@@ -15,9 +15,15 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+
+enum InvoiceStatus: string
+{
+    case Paid = 'paid';
+}
 
 final class ExceptionRendererTest extends TestCase
 {
@@ -41,6 +47,7 @@ final class ExceptionRendererTest extends TestCase
         $router->get('api/forbidden-default', fn () => throw new AuthorizationException());
         $router->get('api/as-not-found', fn () => throw AuthResponse::denyAsNotFound()->authorize());
         $router->get('api/model', fn () => throw (new ModelNotFoundException())->setModel('App\\Models\\Invoice', [42]));
+        $router->get('api/invoices/{status}', fn (InvoiceStatus $status) => $status->value)->middleware(SubstituteBindings::class);
         $router->get('api/throttled', fn () => throw new ThrottleRequestsException('Too Many Attempts.', null, ['Retry-After' => '60']));
         $router->get('api/http', fn () => throw new HttpException(503, 'Down for maintenance.'));
         $router->get('api/http-empty', fn () => throw new HttpException(409));
@@ -142,6 +149,22 @@ final class ExceptionRendererTest extends TestCase
         $this->getJson('api/model')
             ->assertNotFound()
             ->assertJsonPath('message', 'No query results for model [App\\Models\\Invoice] 42');
+    }
+
+    public function test_unknown_enum_route_value_returns_404_without_leaking_the_enum(): void
+    {
+        config()->set('app.debug', false);
+
+        $this->getJson('api/invoices/paid')->assertOk();
+
+        $this->getJson('api/invoices/bogus')
+            ->assertNotFound()
+            ->assertJsonPath('message', 'Resource not found.');
+
+        config()->set('app.debug', true);
+
+        $message = (string) $this->getJson('api/invoices/bogus')->assertNotFound()->json('message');
+        $this->assertStringContainsString('InvoiceStatus', $message);
     }
 
     public function test_unknown_route_returns_404(): void

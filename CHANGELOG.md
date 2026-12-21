@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Exception renderer: `messages.unauthorized`, `messages.forbidden` and `messages.too_many_requests` in the config had no effect for exceptions thrown by Laravel itself (the `auth` middleware, policies, rate limiting), because those always carry a default English text. Laravel's default text is now replaced by the configured message; a message written by your application is still sent as is.
+- Exception renderer: a route with a backed enum parameter answered an unknown value with the enum's class name in the message, also in production. It now sends `messages.not_found`, like a missing model; the detailed message is only shown when debug is on.
 
 ### Changed
 
