@@ -38,6 +38,7 @@ final class ExceptionRendererTest extends TestCase
 
         $router->get('api/auth', fn () => throw new AuthenticationException());
         $router->get('api/forbidden', fn () => throw new AuthorizationException('You cannot edit this post.'));
+        $router->get('api/forbidden-default', fn () => throw new AuthorizationException());
         $router->get('api/as-not-found', fn () => throw AuthResponse::denyAsNotFound()->authorize());
         $router->get('api/model', fn () => throw (new ModelNotFoundException())->setModel('App\\Models\\Invoice', [42]));
         $router->get('api/throttled', fn () => throw new ThrottleRequestsException('Too Many Attempts.', null, ['Retry-After' => '60']));
@@ -92,6 +93,27 @@ final class ExceptionRendererTest extends TestCase
             ->assertForbidden()
             ->assertJsonPath('success', false)
             ->assertJsonPath('message', 'You cannot edit this post.');
+    }
+
+    public function test_configured_messages_replace_laravels_default_texts(): void
+    {
+        config()->set('api-response.messages.unauthorized', 'Please sign in.');
+        config()->set('api-response.messages.forbidden', 'Not allowed.');
+        config()->set('api-response.messages.too_many_requests', 'Slow down.');
+
+        $this->getJson('api/auth')->assertUnauthorized()->assertJsonPath('message', 'Please sign in.');
+        $this->getJson('api/forbidden-default')->assertForbidden()->assertJsonPath('message', 'Not allowed.');
+        $this->getJson('api/throttled')
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After', '60')
+            ->assertJsonPath('message', 'Slow down.');
+
+        // A message written by the application still wins.
+        $this->getJson('api/forbidden')->assertForbidden()->assertJsonPath('message', 'You cannot edit this post.');
+
+        // null means "send a null message", as documented in the config file.
+        config()->set('api-response.messages.unauthorized', null);
+        $this->getJson('api/auth')->assertUnauthorized()->assertJsonPath('message', null);
     }
 
     public function test_authorization_denied_as_not_found_returns_404(): void

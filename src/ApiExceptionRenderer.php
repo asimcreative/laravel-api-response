@@ -33,6 +33,16 @@ use Throwable;
 final class ApiExceptionRenderer
 {
     /**
+     * Messages Laravel puts on its own exceptions when the application gives
+     * none. They are replaced by the configured message for the same status.
+     */
+    private const FRAMEWORK_DEFAULTS = [
+        401 => 'Unauthenticated.',
+        403 => 'This action is unauthorized.',
+        429 => 'Too Many Attempts.',
+    ];
+
+    /**
      * Hook the renderer into Laravel's exception handler.
      */
     public static function register(Exceptions $exceptions): void
@@ -69,14 +79,14 @@ final class ApiExceptionRenderer
 
         if ($e instanceof AuthenticationException) {
             return $api->error(
-                $e->getMessage() !== '' ? $e->getMessage() : $api->message('unauthorized'),
+                self::ownMessage($e, 401) ?? $api->message('unauthorized'),
                 401,
             );
         }
 
         if ($e instanceof AuthorizationException && ! $e->hasStatus()) {
             return $api->error(
-                $e->getMessage() !== '' ? $e->getMessage() : $api->message('forbidden'),
+                self::ownMessage($e, 403) ?? $api->message('forbidden'),
                 403,
             );
         }
@@ -125,23 +135,21 @@ final class ApiExceptionRenderer
     {
         $status = $e->getStatusCode();
         $previous = $e instanceof Throwable ? $e->getPrevious() : null;
-        $message = $e instanceof Throwable ? $e->getMessage() : '';
+        $message = $e instanceof Throwable ? self::ownMessage($e, $status) : null;
 
         if ($e instanceof NotFoundHttpException && $previous instanceof ModelNotFoundException && ! $debug) {
             // Do not leak model class names and ids in production.
-            $message = (string) $api->message('not_found');
+            $message = null;
         }
 
-        if ($message === '') {
-            $message = match (true) {
-                $status === 401 => (string) $api->message('unauthorized'),
-                $status === 403, $e instanceof AccessDeniedHttpException => (string) $api->message('forbidden'),
-                $status === 404 => (string) $api->message('not_found'),
-                $status === 429 => (string) $api->message('too_many_requests'),
-                $status >= 500 => (string) $api->message('server_error'),
-                default => self::statusText($status),
-            };
-        }
+        $message ??= match (true) {
+            $status === 401 => $api->message('unauthorized'),
+            $status === 403, $e instanceof AccessDeniedHttpException => $api->message('forbidden'),
+            $status === 404 => $api->message('not_found'),
+            $status === 429 => $api->message('too_many_requests'),
+            $status >= 500 => $api->message('server_error'),
+            default => self::statusText($status),
+        };
 
         /** @var array<string, string|array<int, string>> $headers */
         $headers = $e->getHeaders();
@@ -155,6 +163,16 @@ final class ApiExceptionRenderer
             status: $status,
             headers: $headers,
         );
+    }
+
+    /**
+     * The exception's message, or null when it is empty or only Laravel's default text for the status.
+     */
+    private static function ownMessage(Throwable $e, int $status): ?string
+    {
+        $message = $e->getMessage();
+
+        return $message === '' || $message === (self::FRAMEWORK_DEFAULTS[$status] ?? null) ? null : $message;
     }
 
     /**
